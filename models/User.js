@@ -1,7 +1,7 @@
 ﻿/**
- * Модель User для PostgreSQL (Supabase)
+ * Модель User для Supabase REST API
  */
-const { createModel } = require('../lib/db');
+const { createModel, registerMethods } = require('../lib/db');
 
 const ROLES = {
   sysadmin: { name: 'Системный администратор', level: 0, color: '#ff00ff', icon: '🛡️' },
@@ -32,9 +32,7 @@ const model = createModel('users');
 model.getHighestLevel = function(user) {
   if (!user.roles || user.roles.length === 0) return 100;
   let minLevel = 100;
-  for (const role of user.roles) {
-    if (ROLES[role] && ROLES[role].level < minLevel) minLevel = ROLES[role].level;
-  }
+  for (const role of user.roles) { if (ROLES[role] && ROLES[role].level < minLevel) minLevel = ROLES[role].level; }
   return minLevel;
 };
 
@@ -53,9 +51,7 @@ model.getPrimaryRole = function(user) {
   if (!user.roles || user.roles.length === 0) return 'pending';
   let primary = user.roles[0];
   let minLevel = 100;
-  for (const role of user.roles) {
-    if (ROLES[role] && ROLES[role].level < minLevel) { minLevel = ROLES[role].level; primary = role; }
-  }
+  for (const role of user.roles) { if (ROLES[role] && ROLES[role].level < minLevel) { minLevel = ROLES[role].level; primary = role; } }
   return primary;
 };
 
@@ -66,3 +62,11 @@ model.getRoleInfo = function(user) {
 
 module.exports = model;
 module.exports.ROLES = ROLES;
+
+registerMethods('users', {
+  getRoleInfo: model.getRoleInfo,
+  getHighestLevel: model.getHighestLevel,
+  getPrimaryRole: model.getPrimaryRole,
+  getRoleNames: model.getRoleNames,
+  canGrantRole: model.canGrantRole
+});

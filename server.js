@@ -2,10 +2,12 @@
 const express = require('express');
 const session = require('express-session');
 const passport = require('passport');
+const LocalStrategy = require('passport-local').Strategy;
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const { connectDB } = require('./config/db');
-const { ROLES, getHighestLevel, canGrantRole, getPrimaryRole, getRoleNames, getRoleInfo } = require('./models/User');
+const User = require('./models/User');
+const { ROLES } = User;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,16 +28,25 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'ural-online-gov-2026-change-me',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 24 * 60 * 60 * 1000 }
+  cookie: { maxAge: 24 * 60 * 60 * 1000 },
 }));
 
-const LocalStrategy = require('passport-local').Strategy;
+// Навешиваем методы ролей на объект пользователя
+function attachUserMethods(user) {
+  if (!user) return user;
+  user.getHighestLevel = () => User.getHighestLevel(user);
+  user.canGrantRole = (role) => User.canGrantRole(user, role);
+  user.getPrimaryRole = () => User.getPrimaryRole(user);
+  user.getRoleNames = () => User.getRoleNames(user);
+  user.getRoleInfo = () => User.getRoleInfo(user);
+  return user;
+}
+
 app.use(passport.initialize());
 app.use(passport.session());
 
 passport.use(new LocalStrategy(async (username, password, done) => {
   try {
-    const User = require('./models/User');
     const user = await User.findOne({ username });
     if (!user) return done(null, false, { message: 'Неверное имя пользователя' });
     const valid = await bcrypt.compare(password, user.password);
@@ -43,29 +54,17 @@ passport.use(new LocalStrategy(async (username, password, done) => {
     if (user.status === 'banned' || user.status === 'suspended')
       return done(null, false, { message: 'Аккаунт заблокирован' });
     await User.findByIdAndUpdate(user.id, { lastLogin: new Date() });
-    return done(null, user);
+    return done(null, attachUserMethods(user));
   } catch (e) { return done(e); }
 }));
 
 passport.serializeUser((user, done) => done(null, user.id));
-
 passport.deserializeUser(async (id, done) => {
   try {
-    const User = require('./models/User');
     const user = await User.findById(id);
-    if (user) attachUserMethods(user);
-    done(null, user);
+    done(null, user ? attachUserMethods(user) : null);
   } catch (e) { done(e, null); }
 });
-
-function attachUserMethods(user) {
-  if (!user) return;
-  user.getHighestLevel = () => getHighestLevel(user);
-  user.canGrantRole = (role) => canGrantRole(user, role);
-  user.getPrimaryRole = () => getPrimaryRole(user);
-  user.getRoleNames = () => getRoleNames(user);
-  user.getRoleInfo = () => getRoleInfo(user);
-}
 
 app.use((req, res, next) => {
   req.flash = (name, msg) => {
@@ -79,10 +78,6 @@ app.use((req, res, next) => {
   res.locals.NOTICE = '⚠️ Данный сайт не имеет отношения к реальному правительству и предназначен только для проекта "Уральск Онлайн" (RP-проект)';
   res.locals.currentUser = req.user || null;
   res.locals.isAuthenticated = req.isAuthenticated ? req.isAuthenticated() : false;
-  next();
-});
-
-app.use((req, res, next) => {
   if (req.user) attachUserMethods(req.user);
   next();
 });
@@ -103,13 +98,20 @@ app.get('/auth/pending', (req, res) => {
   res.render('auth/pending', { title: 'Ожидание одобрения' });
 });
 
-app.use((req, res) => res.status(404).render('partials/error', { title: 'Страница не найдена' }));
+app.use((req, res, next) => {
+  res.status(404).render('partials/error', { title: 'Страница не найдена' });
+});
+
+// Обработчик ошибок — показываем текст вместо пустого 500
+app.use((err, req, res, next) => {
+  console.error('❌ INTERNAL:', err.stack || err.message);
+  res.status(500).send('<pre style="color:#fff;background:#220;padding:20px;">' + (err.stack || err.message) + '</pre>');
+});
 
 app.listen(PORT, () => {
   console.log(`\n🚀 Сайт Правительства Уральск Онлайн запущен!`);
   console.log(`📍 http://localhost:${PORT}`);
-  console.log(`📝 Зарегистрируйтесь через /auth/register`);
-  console.log(`🔧 Первый админ создаётся автоматически: admin / admin123\n`);
+  console.log(`🔑 Логин админа: admin / admin123\n`);
 });
 
 module.exports = app;

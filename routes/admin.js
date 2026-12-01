@@ -18,6 +18,7 @@ router.get("/", async (req, res) => {
     const meetings = await Meeting.find({}, {}, { sort: { datetime: -1 }, limit: 10 });
     const reports = await Report.find({}, {}, { sort: { createdAt: -1 }, limit: 10 });
     const unreadNotifs = await Notification.find({ user_id: req.user.id, read: false }, {}, { sort: { createdAt: -1 }, limit: 10 });
+    const pendingUsers = await User.find({ status: "pending" }, {}, { sort: { createdAt: -1 } });
     res.render("admin/index", {
       title: "Админ-панель",
       users,
@@ -26,6 +27,7 @@ router.get("/", async (req, res) => {
       meetings,
       reports,
       unreadNotifs,
+      pendingUsers,
       totalUsers: users.length,
       bg: "/images/04_plany.jpg",
     });

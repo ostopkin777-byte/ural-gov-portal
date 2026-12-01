@@ -1,0 +1,57 @@
+❌ INTERNAL: TypeError: C:\Users\MSI\Desktop\Правительство Уральск 2\views\dashboard\index.ejs:9
+    7|     <% if (typeof user !== 'undefined' && user) { %>
+    8|       <div class="user-info">
+ >> 9|         <span class="neon-role" style="color: <%= user.getRoleInfo().color %>">
+    10|           <%= user.getRoleInfo().icon %> <%= user.getRoleInfo().name %>
+    11|         </span>
+    12|         <% if (user.department) { %>
+
+user.getRoleInfo is not a function
+    at eval (eval at compile (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:673:12), <anonymous>:19:31)
+    at index (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:703:17)
+    at tryHandleCache (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:274:36)
+    at exports.renderFile [as engine] (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:491:10)
+    at View.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\view.js:135:8)
+    at tryRender (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\application.js:657:10)
+    at app.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\application.js:609:3)
+    at ServerResponse.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\response.js:1049:7)
+    at C:\Users\MSI\Desktop\Правительство Уральск 2\routes\dashboard.js:18:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+❌ INTERNAL: ReferenceError: C:\Users\MSI\Desktop\Правительство Уральск 2\views\admin\index.ejs:8
+    6| 
+    7|   <div class="card">
+ >> 8|     <h3>📝 Заявки на регистрацию (<%= pendingUsers.length %>)</h3>
+    9|     <% if (pendingUsers.length === 0) { %>
+    10|       <p class="small-text">Новых заявок нет.</p>
+    11|     <% } else { %>
+
+pendingUsers is not defined
+    at eval (eval at compile (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:673:12), <anonymous>:16:26)
+    at index (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:703:17)
+    at tryHandleCache (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:274:36)
+    at exports.renderFile [as engine] (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:491:10)
+    at View.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\view.js:135:8)
+    at tryRender (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\application.js:657:10)
+    at app.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\application.js:609:3)
+    at ServerResponse.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\response.js:1049:7)
+    at C:\Users\MSI\Desktop\Правительство Уральск 2\routes\admin.js:21:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+❌ INTERNAL: ReferenceError: C:\Users\MSI\Desktop\Правительство Уральск 2\views\admin\index.ejs:8
+    6| 
+    7|   <div class="card">
+ >> 8|     <h3>📝 Заявки на регистрацию (<%= pendingUsers.length %>)</h3>
+    9|     <% if (pendingUsers.length === 0) { %>
+    10|       <p class="small-text">Новых заявок нет.</p>
+    11|     <% } else { %>
+
+pendingUsers is not defined
+    at eval (eval at compile (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:673:12), <anonymous>:16:26)
+    at index (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:703:17)
+    at tryHandleCache (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:274:36)
+    at exports.renderFile [as engine] (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\ejs\lib\ejs.js:491:10)
+    at View.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\view.js:135:8)
+    at tryRender (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\application.js:657:10)
+    at app.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\application.js:609:3)
+    at ServerResponse.render (C:\Users\MSI\Desktop\Правительство Уральск 2\node_modules\express\lib\response.js:1049:7)
+    at C:\Users\MSI\Desktop\Правительство Уральск 2\routes\admin.js:21:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
