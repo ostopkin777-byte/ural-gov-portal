@@ -1,149 +1,73 @@
-/**
- * Seed-скрипт: создаёт первого системного администратора и демо-данные.
- *
- * Запуск:  node seed.js
- * Перед запуском заполните MONGO_URI в файле .env
- */
-require('dotenv').config();
-const mongoose = require('mongoose');
+﻿require('dotenv').config();
+const { initPool, query } = require('./lib/db');
 const bcrypt = require('bcryptjs');
 
-const User = require('./models/User');
-const News = require('./models/News');
-const Vote = require('./models/Vote');
-const Meeting = require('./models/Meeting');
-const Report = require('./models/Report');
-const { TestTemplate, Question } = require('./models/Test');
-
 async function run() {
-  const uri = process.env.MONGO_URI;
-  console.log('🔌 Подключение к:', uri ? uri.replace(/\/\/.*@/, '//***@') : 'localhost');
-  await mongoose.connect(uri);
-  console.log('✅ Подключено');
+  const uri = process.env.DATABASE_URL;
+  if (!uri) { console.error('❌ Укажите DATABASE_URL в .env'); process.exit(1); }
 
-  // ---- 1. Системный администратор ----
-  const ADMIN_LOGIN = process.env.SEED_ADMIN_USER || 'admin';
-  const ADMIN_PASS = process.env.SEED_ADMIN_PASS || 'admin123';
+  initPool(uri);
+  await query('SELECT NOW()');
+  console.log('✅ Подключено к PostgreSQL');
 
-  let sysadmin = await User.findOne({ username: ADMIN_LOGIN });
-  if (!sysadmin) {
-    sysadmin = await User.create({
-      username: ADMIN_LOGIN,
-      email: 'admin@uralgov.ru',
-      password: await bcrypt.hash(ADMIN_PASS, 10),
-      roles: ['sysadmin'],
-      status: 'active',
-      department: 'Аппарат правительства',
-    });
-    console.log(`👑 Создан системный администратор: ${ADMIN_LOGIN} / ${ADMIN_PASS}`);
+  // 1. Системный администратор
+  const adminLogin = process.env.SEED_ADMIN_USER || 'admin';
+  const adminPass = process.env.SEED_ADMIN_PASS || 'admin123';
+  const exists = await query("SELECT id FROM users WHERE $1 = ANY(roles)", [adminLogin]);
+  if (exists.rows.length === 0) {
+    const hash = await bcrypt.hash(adminPass, 10);
+    await query(
+      `INSERT INTO users (username, email, password, roles, status, department) VALUES ($1,$2,$3,$4,$5,$6)`,
+      [adminLogin, 'admin@uralgov.ru', hash, ['sysadmin'], 'active', 'Аппарат правительства']
+    );
+    console.log(`👑 Админ создан: ${adminLogin} / ${adminPass}`);
   } else {
-    console.log(`👑 Администратор ${ADMIN_LOGIN} уже существует`);
+    console.log(`👑 Админ уже существует`);
   }
 
-  // ---- 2. Демо-пользователи ----
+  // 2. Демо-пользователи
   const demoUsers = [
     { username: 'governor', roles: ['governor'], department: 'Аппарат правительства' },
     { username: 'min_vd', roles: ['minister_vd'], department: 'Министерство внутренних дел' },
     { username: 'press', roles: ['press_secretary'], department: 'Аппарат правительства' },
     { username: 'employee', roles: ['employee_apparatus'], department: 'Министерство культуры' },
   ];
-
   for (const d of demoUsers) {
-    const exists = await User.findOne({ username: d.username });
-    if (!exists) {
-      await User.create({
-        username: d.username,
-        email: `${d.username}@uralgov.ru`,
-        password: await bcrypt.hash('demo123', 10),
-        roles: d.roles,
-        status: 'active',
-        department: d.department,
-      });
+    const u = await query("SELECT id FROM users WHERE username = $1", [d.username]);
+    if (u.rows.length === 0) {
+      const hash = await bcrypt.hash('demo123', 10);
+      await query(
+        `INSERT INTO users (username, email, password, roles, status, department) VALUES ($1,$2,$3,$4,$5,$6)`,
+        [d.username, `${d.username}@uralgov.ru`, hash, d.roles, 'active', d.department]
+      );
       console.log(`👤 Создан: ${d.username}`);
     }
   }
 
-  // ---- 3. Демо-новости ----
-  if ((await News.countDocuments()) === 0) {
-    await News.create([
-      {
-        title: 'Открытие портала Правительства',
-        content: 'Уважаемые сотрудники! Рады представить единый портал для обучения, тестирования и работы правительства Уральск Онлайн.',
-        category: 'official', pinned: true,
-        author: sysadmin._id, authorName: sysadmin.username,
-      },
-      {
-        title: 'График аттестации сотрудников',
-        content: 'В этом месяце все сотрудники аппарата правительства проходят обязательное тестирование.',
-        category: 'urgent',
-        author: sysadmin._id, authorName: sysadmin.username,
-      },
-      {
-        title: 'Министерство культуры запускает программу',
-        content: 'Новая программа мероприятий для жителей Уральска.',
-        category: 'culture', department: 'Министерство культуры',
-        author: sysadmin._id, authorName: sysadmin.username,
-      },
-    ]);
-    console.log('📰 Созданы демо-новости');
+  // 3. Новости
+  const newsCount = await query("SELECT COUNT(*) FROM news");
+  if (parseInt(newsCount.rows[0].count) === 0) {
+    await query(
+      `INSERT INTO news (title, content, category, pinned) VALUES 
+       ('Открытие портала Правительства', 'Рады представить единый портал для обучения и работы правительства Уральск Онлайн.', 'official', true),
+       ('График аттестации сотрудников', 'В этом месяце все сотрудники аппарата проходят обязательное тестирование.', 'urgent', false),
+       ('Министерство культуры запускает программу', 'Новая программа мероприятий для жителей Уральска.', 'culture', false)`
+    );
+    console.log('📰 Демо-новости созданы');
   }
 
-  // ---- 4. Демо-голосование ----
-  if ((await Vote.countDocuments()) === 0) {
-    await Vote.create({
-      title: 'Об обязательности еженедельных отчётов',
-      description: 'Голосование о введении обязательной сдачи отчётов каждый понедельник.',
-      options: [
-        { text: 'За', votes: [] },
-        { text: 'Против', votes: [] },
-        { text: 'Воздержался', votes: [] },
-      ],
-      createdBy: sysadmin._id,
-      createdByName: sysadmin.username,
-    });
-    console.log('🗳️  Создано демо-голосование');
-  }
-
-  // ---- 5. Демо-собрание ----
-  if ((await Meeting.countDocuments()) === 0) {
-    await Meeting.create({
-      title: 'Общее собрание правительства',
-      description: 'Еженедельная встреча администрации и министров.',
-      datetime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      location: 'Онлайн',
-      createdBy: sysadmin._id,
-      createdByName: sysadmin.username,
-    });
-    console.log('📅 Создано демо-собрание');
-  }
-
-  // ---- 6. Демо-тест ----
-  if ((await TestTemplate.countDocuments()) === 0) {
-    const q1 = await Question.create({
-      text: 'Что означает аббревиатура RP в контексте проекта?',
-      options: ['Role Play (ролевая игра)', 'Real Police', 'Regional Program'],
-      correctAnswerIndex: 0,
-    });
-    const q2 = await Question.create({
-      text: 'Кто выдаёт роли на портале?',
-      options: ['Любой пользователь', 'Вышестоящий по иерархии сотрудник', 'Только губернатор'],
-      correctAnswerIndex: 1,
-    });
-    await TestTemplate.create({
-      title: 'Вступительный тест сотрудника',
-      description: 'Базовые знания о проекте и портале.',
-      passingScore: 70,
-      questions: [q1._id, q2._id],
-      createdBy: sysadmin._id,
-      createdByName: sysadmin.username,
-    });
-    console.log('🎓 Создан демо-тест');
+  // 4. Голосование
+  const votesCount = await query("SELECT COUNT(*) FROM votes");
+  if (parseInt(votesCount.rows[0].count) === 0) {
+    await query(
+      `INSERT INTO votes (title, description, options, created_by_name, status) VALUES 
+       ('Об обязательности еженедельных отчётов', 'Голосование о введении обязательной сдачи отчётов каждый понедельник.', '[{"text":"За","votes":[]},{"text":"Против","votes":[]},{"text":"Воздержался","votes":[]}]', 'admin', 'active')`
+    );
+    console.log('🗳️ Демо-голосование создано');
   }
 
   console.log('\n🎉 Инициализация завершена!');
-  console.log('   Логин sysadmin: ' + ADMIN_LOGIN + ' / ' + ADMIN_PASS);
-  console.log('   Демо-пользователи: пароль "demo123"');
-  await mongoose.disconnect();
+  process.exit(0);
 }
 
-run().catch((e) => { console.error('❌ Ошибка:', e.message); process.exit(1); });
+run().catch(e => { console.error('❌ Ошибка:', e.message); process.exit(1); });

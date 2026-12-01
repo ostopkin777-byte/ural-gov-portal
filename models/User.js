@@ -1,6 +1,8 @@
-const mongoose = require('mongoose');
+﻿/**
+ * Модель User для PostgreSQL (Supabase)
+ */
+const { createModel } = require('../lib/db');
 
-// Иерархия ролей: чем меньше число, тем выше статус
 const ROLES = {
   sysadmin: { name: 'Системный администратор', level: 0, color: '#ff00ff', icon: '🛡️' },
   main_admin: { name: 'Главная администрация', level: 1, color: '#ff33ff', icon: '⭐' },
@@ -23,72 +25,44 @@ const ROLES = {
   deputy_minister_zdorovya: { name: 'Зам. министра здравоохранения', level: 10, color: '#88cc88', icon: '💊' },
   employee_apparatus: { name: 'Сотрудник аппарата правительства', level: 11, color: '#ffff00', icon: '📝' },
   press_secretary: { name: 'Пресс-секретарь', level: 12, color: '#ffcc00', icon: '📰' },
-  pending: { name: 'Ожидает подтверждения', level: 100, color: '#888888', icon: '⏳' },
 };
 
-const userSchema = new mongoose.Schema({
-  username: { type: String, required: true, unique: true, trim: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  roles: [{ type: String, enum: Object.keys(ROLES).filter(r => r !== 'pending') }],
-  department: { type: String, default: null }, // закреплённое министерство
-  status: { type: String, enum: ['pending', 'active', 'suspended', 'banned'], default: 'pending' },
-  avatar: { type: String, default: '' },
-  createdAt: { type: Date, default: Date.now },
-  lastLogin: { type: Date },
-  reportsCount: { type: Number, default: 0 },
-  testsPassed: { type: Number, default: 0 },
-  notes: { type: String, default: '' }, // заметки администратора
-});
+const model = createModel('users');
 
-// Индекс для быстрого поиска по статусу
-userSchema.index({ status: 1 });
-userSchema.index({ roles: 1 });
-
-// Метод: получить самый высокий уровень роли
-userSchema.methods.getHighestLevel = function() {
-  if (!this.roles || this.roles.length === 0) return 100;
+model.getHighestLevel = function(user) {
+  if (!user.roles || user.roles.length === 0) return 100;
   let minLevel = 100;
-  for (const role of this.roles) {
-    if (ROLES[role] && ROLES[role].level < minLevel) {
-      minLevel = ROLES[role].level;
-    }
+  for (const role of user.roles) {
+    if (ROLES[role] && ROLES[role].level < minLevel) minLevel = ROLES[role].level;
   }
   return minLevel;
 };
 
-// Метод: может ли выдавать роль
-userSchema.methods.canGrantRole = function(roleToGrant) {
-  const myLevel = this.getHighestLevel();
+model.canGrantRole = function(user, roleToGrant) {
+  const myLevel = this.getHighestLevel(user);
   const targetLevel = ROLES[roleToGrant] ? ROLES[roleToGrant].level : 100;
-  return myLevel < targetLevel; // чем меньше level, тем выше статус
+  return myLevel < targetLevel;
 };
 
-// Метод: получить текстовое название всех ролей
-userSchema.methods.getRoleNames = function() {
-  if (!this.roles) return [];
-  return this.roles.map(r => ROLES[r] ? ROLES[r].name : r);
+model.getRoleNames = function(user) {
+  if (!user.roles) return [];
+  return user.roles.map(r => ROLES[r] ? ROLES[r].name : r);
 };
 
-// Метод: получить первую (главную) роль
-userSchema.methods.getPrimaryRole = function() {
-  if (!this.roles || this.roles.length === 0) return 'pending';
-  let primary = this.roles[0];
+model.getPrimaryRole = function(user) {
+  if (!user.roles || user.roles.length === 0) return 'pending';
+  let primary = user.roles[0];
   let minLevel = 100;
-  for (const role of this.roles) {
-    if (ROLES[role] && ROLES[role].level < minLevel) {
-      minLevel = ROLES[role].level;
-      primary = role;
-    }
+  for (const role of user.roles) {
+    if (ROLES[role] && ROLES[role].level < minLevel) { minLevel = ROLES[role].level; primary = role; }
   }
   return primary;
 };
 
-// Метод: получить данные роли
-userSchema.methods.getRoleInfo = function() {
-  const primary = this.getPrimaryRole();
+model.getRoleInfo = function(user) {
+  const primary = this.getPrimaryRole(user);
   return ROLES[primary] || { name: primary, level: 99, color: '#888', icon: '❓' };
 };
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = model;
 module.exports.ROLES = ROLES;
