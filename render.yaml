@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ural-gov-portal
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /auth/login
+    envVars:
+      - key: NODE_VERSION
+        value: 18.20.5
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_USER
+        value: admin
+      - key: SEED_ADMIN_PASS
+        sync: false
