@@ -1,0 +1,36 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="card" style="max-width:800px;margin:0 auto;">
+    <h2>📋 <%= report.title %></h2>
+    <div class="small-text" style="margin-bottom:1rem;">
+      👤 <%= report.userName %> • 🏢 <%= report.role || '—' %> • 📅 <%= new Date(report.createdAt).toLocaleString('ru') %> • Статус: 
+      <% if (report.status === 'pending') { %>⏳ На проверке<% } else if (report.status === 'approved') { %>✅ Принят<% } else { %>❌ Отклонён<% } %>
+    </div>
+    <div style="white-space:pre-wrap; margin:1.5rem 0; line-height:1.8;"><%= report.description %></div>
+    <% if (report.attachments && report.attachments.length > 0) { %>
+      <div class="form-group"><label>Прикреплённые файлы:</label>
+        <ul>
+          <% report.attachments.forEach(function(f) { %>
+            <li><a href="<%= f.path %>" target="_blank">📎 <%= f.originalName %></a></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+    <% if (report.reviewComment) { %>
+      <div class="card" style="background:rgba(0,255,100,0.05);"><strong>💬 Комментарий проверки:</strong><br><%= report.reviewComment %></div>
+    <% } %>
+    <% if (currentUser && currentUser.getHighestLevel && currentUser.getHighestLevel() <= 7) { %>
+      <hr style="border-color: var(--glass-border); margin:2rem 0;">
+      <h4>Проверить отчёт</h4>
+      <form method="POST" action="/reports/<%= report._id %>/review">
+        <div class="form-group"><label>Комментарий</label><textarea name="comment" class="form-input"></textarea></div>
+        <button name="status" value="approved" class="btn btn-primary">✅ Принять</button>
+        <button name="status" value="rejected" class="btn btn-danger">❌ Отклонить</button>
+      </form>
+    <% } %>
+    <a href="/reports" class="btn">← Назад</a>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

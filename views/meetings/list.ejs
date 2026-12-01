@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="dashboard-header">
+    <h2>📅 Собрания</h2>
+    <% if (currentUser && currentUser.getHighestLevel && currentUser.getHighestLevel() <= 7) { %>
+      <a href="/meetings/create" class="btn btn-primary">+ Запланировать</a>
+    <% } %>
+  </div>
+  <% (typeof meetings !== 'undefined' && meetings.length > 0 ? meetings : []).forEach(function(m) { %>
+    <div class="card">
+      <div class="news-header">
+        <h3><%= m.title %></h3>
+        <span class="small-text">
+          <% if (m.status === 'scheduled') { %>🟢 Запланировано<% } else if (m.status === 'completed') { %>✅ Проведено<% } else { %>❌ Отменено<% } %>
+          • 📅 <%= new Date(m.datetime).toLocaleString('ru') %> • 📍 <%= m.location %>
+        </span>
+      </div>
+      <p class="small-text">👤 <%= m.createdByName %></p>
+      <% if (m.description) { %><p><%= m.description %></p><% } %>
+      <% if (m.protocol) { %>
+        <div class="card" style="background:rgba(0,255,100,0.05);">
+          <h4>📜 Протокол</h4><p style="white-space:pre-wrap;"><%= m.protocol %></p>
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+  <% if (typeof meetings === 'undefined' || meetings.length === 0) { %>
+    <div class="card"><p style="text-align:center;color:var(--text-dim);">Собраний пока нет</p></div>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

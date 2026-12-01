@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="dashboard-header">
+    <h2>🎓 Тестирование</h2>
+    <% if (currentUser && currentUser.getHighestLevel && currentUser.getHighestLevel() <= 7) { %>
+      <a href="/tests/create" class="btn btn-primary">+ Создать тест</a>
+    <% } %>
+  </div>
+  <% (typeof tests !== 'undefined' && tests.length > 0 ? tests : []).forEach(function(t) { %>
+    <div class="card">
+      <h3><%= t.title %></h3>
+      <% if (t.description) { %><p class="small-text"><%= t.description %></p><% } %>
+      <p class="small-text">Вопросов: <%= t.questions.length %> • Проходной балл: <%= t.passingScore %>%</p>
+      <a href="/tests/<%= t._id %>/take" class="btn btn-primary">Пройти тест</a>
+    </div>
+  <% }) %>
+  <% if (typeof tests === 'undefined' || tests.length === 0) { %>
+    <div class="card"><p style="text-align:center;color:var(--text-dim);">Тестов пока нет</p></div>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

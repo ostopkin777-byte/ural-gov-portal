@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<div class="auth-wrapper">
+  <div class="auth-card auth-card-wide">
+    <div class="auth-header">
+      <div class="auth-logo">⏳</div>
+      <h1>Ожидание одобрения</h1>
+      <p>Ваш аккаунт зарегистрирован и ожидает проверки администратором.</p>
+    </div>
+    <div class="pending-info">
+      <p>После одобрения вы получите доступ к личному кабинету. Обычно это занимает несколько минут.</p>
+      <a href="/auth/login" class="btn btn-primary">Проверить статус (войти заново)</a>
+      <a href="/auth/logout" class="btn btn-ghost">Выйти</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

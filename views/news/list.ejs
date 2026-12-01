@@ -1,0 +1,31 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="dashboard-header">
+    <h2>📰 Новости правительства</h2>
+    <% if (currentUser && currentUser.getHighestLevel && currentUser.getHighestLevel() <= 12) { %>
+      <a href="/news/create" class="btn btn-primary">+ Опубликовать</a>
+    <% } %>
+  </div>
+
+  <% (typeof news !== 'undefined' && news.length > 0 ? news : []).forEach(function(item) { %>
+    <div class="card news-card <%= item.pinned ? 'pinned' : '' %>">
+      <div class="news-header">
+        <h3><a href="/news/<%= item._id %>"><%= item.pinned ? '📌 ' : '' %><%= item.title %></a></h3>
+        <span class="small-text">
+          <%= item.category %> • <%= new Date(item.createdAt).toLocaleDateString('ru') %> • 👁 <%= item.views %>
+        </span>
+      </div>
+      <p class="news-preview"><%= item.content.substring(0, 200) %><%= item.content.length > 200 ? '...' : '' %></p>
+      <div class="small-text">✍️ <%= item.authorName || 'Неизвестно' %></div>
+    </div>
+  <% }) %>
+
+  <% if (typeof news === 'undefined' || news.length === 0) { %>
+    <div class="card"><p style="text-align:center; color: var(--text-dim);">Пока нет новостей</p></div>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="card" style="max-width: 700px; margin: 0 auto;">
+    <h2>📰 Новая новость</h2>
+    <form method="POST" action="/news/create">
+      <div class="form-group">
+        <label>Заголовок</label>
+        <input type="text" name="title" class="form-input" required placeholder="Заголовок новости">
+      </div>
+      <div class="form-group">
+        <label>Категория</label>
+        <select name="category" class="form-input">
+          <option value="official">Официальное</option>
+          <option value="urgent">Срочное</option>
+          <option value="culture">Культура</option>
+          <option value="ministry">Министерство</option>
+          <option value="general">Общее</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Текст новости</label>
+        <textarea name="content" class="form-input" required placeholder="Полный текст..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Опубликовать</button>
+      <a href="/news" class="btn">Отмена</a>
+    </form>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

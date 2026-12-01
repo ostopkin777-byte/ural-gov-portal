@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">🏛️</div>
+      <h1>Вход в систему</h1>
+      <p>Портал Правительства Уральск Онлайн</p>
+    </div>
+    <form method="POST" action="/auth/login" class="auth-form">
+      <div class="form-group">
+        <label>Имя пользователя</label>
+        <input type="text" name="username" required placeholder="Введите логин" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" name="password" required placeholder="Введите пароль" class="form-input">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Войти</button>
+    </form>
+    <p class="auth-footer">
+      Нет аккаунта? <a href="/auth/register">Зарегистрироваться</a>
+    </p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

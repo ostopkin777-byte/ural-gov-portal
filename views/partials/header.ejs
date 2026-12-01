@@ -1,0 +1,59 @@
+<%- include('head') %>
+
+<!-- Баннер-уведомление о RP-проекте -->
+<div class="rp-notice" id="rpNotice">
+  <span class="rp-notice-icon">⚠️</span>
+  <span class="rp-notice-text"><%= typeof NOTICE !== 'undefined' ? NOTICE : 'Сайт не имеет отношения к реальной жизни. Это портал RP-проекта "Уральск Онлайн".' %></span>
+  <button class="rp-notice-close" onclick="document.getElementById('rpNotice').style.display='none'">×</button>
+</div>
+
+<!-- Шапка -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/dashboard" class="logo">
+      <span class="logo-icon">🏛️</span>
+      <span class="logo-text">
+        <span class="logo-main">ПРАВИТЕЛЬСТВО</span>
+        <span class="logo-sub">УРАЛЬСК ОНЛАЙН</span>
+      </span>
+    </a>
+
+    <nav class="main-nav">
+      <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+        <a href="/dashboard" class="nav-link">🏠 Кабинет</a>
+        <a href="/news" class="nav-link">📰 Новости</a>
+        <a href="/votes" class="nav-link">🗳️ Голосования</a>
+        <a href="/meetings" class="nav-link">📅 Собрания</a>
+        <a href="/tests" class="nav-link">🎓 Тесты</a>
+        <a href="/reports" class="nav-link">📋 Отчёты</a>
+        <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.getHighestLevel && currentUser.getHighestLevel() <= 7) { %>
+          <a href="/admin" class="nav-link nav-link-admin">⚙️ Админ</a>
+        <% } %>
+      <% } else { %>
+        <a href="/auth/login" class="nav-link">Вход</a>
+      <% } %>
+    </nav>
+
+    <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated && typeof currentUser !== 'undefined' && currentUser) { %>
+      <div class="user-block">
+        <a href="/dashboard/profile" class="user-role-badge" style="color: <%= currentUser.getRoleInfo ? currentUser.getRoleInfo().color : '#888' %>">
+          <%= currentUser.getRoleInfo ? currentUser.getRoleInfo().icon : '👤' %>
+          <%= currentUser.username %>
+        </a>
+        <a href="/auth/logout" class="logout-btn">Выйти</a>
+      </div>
+    <% } else { %>
+      <a href="/auth/login" class="login-btn">Войти</a>
+    <% } %>
+  </div>
+</header>
+
+<!-- Flash-сообщения -->
+<% if (typeof flash !== 'undefined' && flash) { %>
+  <div class="flash flash-<%= flash.name %>" id="flashMsg">
+    <span><%= flash.msg %></span>
+    <button onclick="document.getElementById('flashMsg').remove()">×</button>
+  </div>
+<% } %>
+
+<main class="container">

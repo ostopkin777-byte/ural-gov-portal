@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="card" style="max-width:700px;margin:0 auto;">
+    <h2>🗳️ Новое голосование</h2>
+    <form method="POST" action="/votes/create">
+      <div class="form-group"><label>Заголовок</label><input name="title" class="form-input" required></div>
+      <div class="form-group"><label>Описание</label><textarea name="description" class="form-input"></textarea></div>
+      <div class="form-group"><label>Варианты (каждый с новой строки)</label><textarea name="options" class="form-input" required placeholder="За&#10;Против&#10;Воздержался"></textarea></div>
+      <div class="form-group"><label>Дедлайн (необязательно)</label><input type="datetime-local" name="deadline" class="form-input"></div>
+      <button class="btn btn-primary">Создать</button>
+      <a href="/votes" class="btn">Отмена</a>
+    </form>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

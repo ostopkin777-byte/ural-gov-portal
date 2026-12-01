@@ -1,0 +1,136 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="dashboard-header">
+    <h2>🏠 Личный кабинет</h2>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <div class="user-info">
+        <span class="neon-role" style="color: <%= user.getRoleInfo().color %>">
+          <%= user.getRoleInfo().icon %> <%= user.getRoleInfo().name %>
+        </span>
+        <% if (user.department) { %>
+          <span class="small-text">🏢 <%= user.department %></span>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Новости -->
+    <div class="card widget">
+      <div class="widget-header">
+        <h3>📰 Новости</h3>
+        <span class="widget-count"><%= (typeof news !== 'undefined' && news) ? news.length : 0 %></span>
+      </div>
+      <div class="widget-body">
+        <% if (typeof news !== 'undefined' && news && news.length > 0) { %>
+          <ul>
+            <% news.slice(0, 3).forEach(function(item) { %>
+              <li><a href="/news/<%= item._id %>"><%= item.pinned ? '📌 ' : '' %><%= item.title %></a></li>
+            <% }) %>
+          </ul>
+          <a href="/news" class="small-text">Все новости →</a>
+        <% } else { %>
+          <p class="small-text">Новостей пока нет</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Отчёты -->
+    <div class="card widget">
+      <div class="widget-header">
+        <h3>📋 Мои отчёты</h3>
+        <span class="widget-count"><%= typeof totalReports !== 'undefined' ? totalReports : 0 %></span>
+      </div>
+      <div class="widget-body">
+        <% if (typeof reports !== 'undefined' && reports && reports.length > 0) { %>
+          <ul>
+            <% reports.slice(0, 3).forEach(function(item) { %>
+              <li><a href="/reports/<%= item._id %>"><%= item.title %></a></li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="small-text">Отчётов пока нет</p>
+        <% } %>
+        <a href="/reports/create" class="btn" style="margin-top:0.5rem; padding:0.4rem 0.8rem;">+ Создать отчёт</a>
+      </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div class="card widget">
+      <div class="widget-header">
+        <h3>🔔 Уведомления</h3>
+        <span class="widget-count"><%= (typeof unreadNotifs !== 'undefined' && unreadNotifs) ? unreadNotifs.length : 0 %></span>
+      </div>
+      <div class="widget-body">
+        <% if (typeof unreadNotifs !== 'undefined' && unreadNotifs && unreadNotifs.length > 0) { %>
+          <ul>
+            <% unreadNotifs.slice(0, 5).forEach(function(n) { %>
+              <li>
+                <span style="color:<%= n.priority === 'urgent' ? '#ff5577' : n.priority === 'warning' ? '#ffcc00' : 'var(--text-main)' %>">
+                  <%= n.icon %> <%= n.title %>
+                </span>
+                <div class="small-text"><%= n.content %></div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="small-text">Нет новых уведомлений</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="card widget">
+      <div class="widget-header">
+        <h3>⚡ Быстрые действия</h3>
+      </div>
+      <div class="widget-body">
+        <a href="/news" class="btn" style="margin:0.25rem;">📰 Новости</a>
+        <a href="/votes" class="btn" style="margin:0.25rem;">🗳️ Голосования</a>
+        <a href="/meetings" class="btn" style="margin:0.25rem;">📅 Собрания</a>
+        <a href="/tests" class="btn" style="margin:0.25rem;">🎓 Тесты</a>
+        <% if (typeof user !== 'undefined' && user && user.getHighestLevel() <= 7) { %>
+          <a href="/admin" class="btn btn-primary" style="margin:0.25rem;">⚙️ Админ-панель</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Статистика -->
+  <% if (typeof user !== 'undefined' && user) { %>
+    <div class="card" style="margin-top: 2rem;">
+      <h3>📊 Моя статистика</h3>
+      <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+        <div style="text-align:center; padding:1rem;">
+          <div style="font-size:2rem; font-family:'Orbitron'; color:var(--neon-cyan);"><%= user.reportsCount || 0 %></div>
+          <div class="small-text">Отчётов сдано</div>
+        </div>
+        <div style="text-align:center; padding:1rem;">
+          <div style="font-size:2rem; font-family:'Orbitron'; color:var(--neon-green);"><%= user.testsPassed || 0 %></div>
+          <div class="small-text">Тестов пройдено</div>
+        </div>
+        <div style="text-align:center; padding:1rem;">
+          <div style="font-size:2rem; font-family:'Orbitron'; color:var(--neon-magenta);"><%= (user.roles || []).length %></div>
+          <div class="small-text">Активных должностей</div>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- Все должности -->
+  <% if (typeof user !== 'undefined' && user && user.roles && user.roles.length > 0) { %>
+    <div class="card" style="margin-top: 1rem;">
+      <h3>👑 Мои должности</h3>
+      <% user.roles.forEach(function(r) { const info = ROLES[r]; if (info) { %>
+        <span class="neon-role" style="color: <%= info.color %>; margin: 0.3rem;">
+          <%= info.icon %> <%= info.name %>
+        </span>
+      <% }}) %>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

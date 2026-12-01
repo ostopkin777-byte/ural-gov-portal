@@ -1,0 +1,53 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="dashboard-header">
+    <h2>🗳️ Голосования</h2>
+    <% if (currentUser && currentUser.getHighestLevel && currentUser.getHighestLevel() <= 7) { %>
+      <a href="/votes/create" class="btn btn-primary">+ Создать голосование</a>
+    <% } %>
+  </div>
+
+  <% (typeof votes !== 'undefined' && votes.length > 0 ? votes : []).forEach(function(v) { %>
+    <div class="card">
+      <div class="news-header">
+        <h3><%= v.title %></h3>
+        <span class="small-text">
+          <% if (v.status === 'active') { %>🟢 Активно<% } else { %>🔒 Закрыто<% } %>
+          • <%= new Date(v.createdAt).toLocaleDateString('ru') %>
+        </span>
+      </div>
+      <% if (v.description) { %><p class="small-text"><%= v.description %></p><% } %>
+
+      <% if (v.status === 'active') { %>
+        <form method="POST" action="/votes/<%= v._id %>/vote">
+          <% v.options.forEach(function(opt, i) { %>
+            <label style="display:flex; align-items:center; gap:0.5rem; padding:0.4rem; cursor:pointer;">
+              <input type="radio" name="option" value="<%= i %>" required>
+              <%= opt.text %>
+              <span class="small-text">(<%= opt.votes.length %>)</span>
+            </label>
+          <% }) %>
+          <button type="submit" class="btn" style="margin-top:0.5rem;">Голосовать</button>
+        </form>
+      <% } else { %>
+        <div>
+          <% v.options.forEach(function(opt) { %>
+            <div>
+              <span><%= opt.text %> — <%= opt.votes.length %></span>
+              <div class="vote-bar"><div class="vote-bar-fill" style="width:<%= v.options.reduce((s,o)=>s+o.votes.length,0) > 0 ? Math.round(opt.votes.length / v.options.reduce((s,o)=>s+o.votes.length,0) * 100) : 0 %>%"></div></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+
+  <% if (typeof votes === 'undefined' || votes.length === 0) { %>
+    <div class="card"><p style="text-align:center; color: var(--text-dim);">Голосований пока нет</p></div>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

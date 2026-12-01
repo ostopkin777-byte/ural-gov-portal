@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="card" style="max-width:800px;margin:0 auto;">
+    <h2>🎓 <%= test.title %></h2>
+    <p class="small-text">Вопросов: <%= test.questions.length %> • Проходной балл: <%= test.passingScore %>%</p>
+    <form method="POST" action="/tests/<%= test._id %>/submit">
+      <% test.questions.forEach(function(q, i) { %>
+        <div class="form-group" style="margin-top:1.5rem;">
+          <label><%= (i+1) %>. <%= q.text %></label>
+          <% q.options.forEach(function(opt, oi) { %>
+            <label style="display:block; padding:0.4rem; cursor:pointer;">
+              <input type="radio" name="question_<%= i %>" value="<%= oi %>" required>
+              <%= opt %>
+            </label>
+          <% }) %>
+        </div>
+      <% }) %>
+      <button class="btn btn-primary">Отправить ответы</button>
+      <a href="/tests" class="btn">Отмена</a>
+    </form>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

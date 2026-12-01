@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="dashboard-header">
+    <h2>📋 Мои отчёты</h2>
+    <a href="/reports/create" class="btn btn-primary">+ Новый отчёт</a>
+  </div>
+  <% (typeof reports !== 'undefined' && reports.length > 0 ? reports : []).forEach(function(r) { %>
+    <div class="card">
+      <div class="news-header">
+        <h3><a href="/reports/<%= r._id %>"><%= r.title %></a></h3>
+        <span class="small-text">
+          <% if (r.status === 'pending') { %>⏳ На проверке<% } else if (r.status === 'approved') { %>✅ Принят<% } else { %>❌ Отклонён<% } %>
+          • 📅 <%= new Date(r.createdAt).toLocaleDateString('ru') %>
+        </span>
+      </div>
+      <p class="small-text"><%= r.description.substring(0, 150) %><%= r.description.length > 150 ? '...' : '' %></p>
+    </div>
+  <% }) %>
+  <% if (typeof reports === 'undefined' || reports.length === 0) { %>
+    <div class="card"><p style="text-align:center;color:var(--text-dim);">Отчётов пока нет</p></div>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="card">
+    <h2>📊 <%= vote.title %></h2>
+    <% const total = vote.options.reduce((s,o)=>s+o.votes.length,0) || 1; %>
+    <% vote.options.forEach(function(o) { %>
+      <div style="margin:1rem 0;">
+        <div><%= o.text %> — <%= o.votes.length %> (<%= Math.round(o.votes.length/total*100) %>%)</div>
+        <div class="vote-bar"><div class="vote-bar-fill" style="width:<%= Math.round(o.votes.length/total*100) %>%"></div></div>
+      </div>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="card" style="max-width:800px;margin:0 auto;">
+    <h2>🏢 <%= user.department || 'Министерство не выбрано' %></h2>
+    <p class="small-text">Здесь отображаются документы и отчёты вашего подразделения.</p>
+    <% (typeof reports !== 'undefined' && reports.length > 0 ? reports : []).forEach(function(r) { %>
+      <div class="list-item">
+        <a href="/reports/<%= r._id %>" class="list-item-title"><%= r.title %></a>
+        <span class="small-text"><%= new Date(r.createdAt).toLocaleDateString('ru') %></span>
+      </div>
+    <% }) %>
+    <% if (typeof reports === 'undefined' || reports.length === 0) { %>
+      <p style="color:var(--text-dim);">Нет документов</p>
+    <% } %>
+    <a href="/dashboard" class="btn">← В кабинет</a>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

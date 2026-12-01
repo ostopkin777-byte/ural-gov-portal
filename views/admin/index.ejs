@@ -1,0 +1,81 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <h2>⚙️ Админ-панель</h2>
+
+  <div class="card">
+    <h3>📝 Заявки на регистрацию (<%= pendingUsers.length %>)</h3>
+    <% if (pendingUsers.length === 0) { %>
+      <p class="small-text">Новых заявок нет.</p>
+    <% } else { %>
+      <table>
+        <thead><tr><th>Ник</th><th>Email</th><th>Дата</th><th>Действия</th></tr></thead>
+        <tbody>
+          <% pendingUsers.forEach(function(u) { %>
+          <tr>
+            <td><%= u.username %></td>
+            <td><%= u.email %></td>
+            <td><%= new Date(u.createdAt).toLocaleDateString('ru') %></td>
+            <td>
+              <form method="POST" action="/admin/users/<%= u._id %>/approve" style="display:inline">
+                <select name="role" class="form-input" style="width:auto; display:inline; padding:0.3rem;">
+                  <option value="">— без роли —</option>
+                  <% Object.keys(ROLES).filter(function(k){return k!=='pending'}).forEach(function(k){ %>
+                    <option value="<%= k %>"><%= ROLES[k].icon %> <%= ROLES[k].name %></option>
+                  <% }) %>
+                </select>
+                <button type="submit" class="btn" style="padding:0.3rem 0.8rem">✅ Одобрить</button>
+              </form>
+              <form method="POST" action="/admin/users/<%= u._id %>/reject" style="display:inline">
+                <button type="submit" class="btn btn-danger" style="padding:0.3rem 0.8rem">❌ Отклонить</button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>👥 Все пользователи (<%= users.length %>)</h3>
+    <table>
+      <thead>
+        <tr><th>Ник</th><th>Должности</th><th>Министерство</th><th>Статус</th><th>Управление</th></tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function(u) { %>
+        <tr>
+          <td><strong><%= u.username %></strong></td>
+          <td>
+            <% (u.roles || []).forEach(function(r) { if (ROLES[r]) { %>
+              <span class="neon-role" style="color:<%= ROLES[r].color %>; font-size:0.7rem; padding:0.2rem 0.6rem;">
+                <%= ROLES[r].icon %> <%= ROLES[r].name %>
+              </span>
+            <% }}) %>
+            <% if (!u.roles || u.roles.length === 0) { %><span class="small-text">—</span><% } %>
+          </td>
+          <td><%= u.department || '—' %></td>
+          <td><%= u.status === 'active' ? '✅' : u.status === 'pending' ? '⏳' : '🚫' %> <%= u.status %></td>
+          <td>
+            <a href="/admin/users/<%= u._id %>/roles" class="btn" style="padding:0.3rem 0.8rem">👑 Роли</a>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>🔗 Разделы</h3>
+    <a href="/admin/settings" class="btn">🛠️ Настройки сайта (sysadmin)</a>
+    <a href="/news/create" class="btn">📰 Создать новость</a>
+    <a href="/votes/create" class="btn">🗳️ Создать голосование</a>
+    <a href="/meetings/create" class="btn">📅 Создать собрание</a>
+    <a href="/tests/create" class="btn">🎓 Создать тест</a>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

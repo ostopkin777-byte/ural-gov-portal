@@ -1,0 +1,38 @@
+{
+  "name": "Правительство Уральск Онлайн",
+  "description": "Портал для обучения и аттестации сотрудников RP-проекта",
+  "repository": "https://github.com/YOUR_USERNAME/ural-gov-portal",
+  "logo": "https://i.imgur.com/8Z3vQ9L.png",
+  "keywords": ["express", "mongodb", "passport", "gov"],
+  "website": "https://ural-online-rp.ru",
+  "env": {
+    "MONGO_URI": {
+      "description": "Строка подключения к MongoDB Atlas",
+      "required": true
+    },
+    "SESSION_SECRET": {
+      "description": "Секретный ключ для подписи сессий",
+      "required": true
+    },
+    "SEED_ADMIN_USER": {
+      "description": "Логин первого системного администратора",
+      "required": true
+    },
+    "SEED_ADMIN_PASS": {
+      "description": "Пароль первого системного администратора",
+      "required": true
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "free"
+    }
+  },
+  "addons": [],
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    }
+  ]
+}

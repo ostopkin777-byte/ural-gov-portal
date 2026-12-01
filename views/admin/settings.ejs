@@ -1,0 +1,14 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="container">
+  <div class="card" style="max-width:700px;margin:0 auto;">
+    <h2>🛠️ Настройки сайта</h2>
+    <p class="small-text">Настройки доступны только системному администратору.</p>
+    <div class="form-group"><label>Название сайта</label><input class="form-input" value="Правительство Уральск Онлайн" disabled></div>
+    <div class="form-group"><label>Уведомление RP</label><textarea class="form-input" disabled>⚠️ Данный сайт не имеет отношения к реальному правительству и предназначен только для проекта "Уральск Онлайн" (RP-проект)</textarea></div>
+    <p class="small-text">Для изменения настроек отредактируйте server.js и .env</p>
+    <a href="/admin" class="btn">← Назад</a>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

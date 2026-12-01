@@ -1,0 +1,51 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="card" style="max-width: 700px;">
+  <h2>👑 Роли: <%= target.username %></h2>
+
+  <p style="margin-bottom:1.5rem; color: var(--text-dim);">
+    Текущие роли:
+    <% (target.roles || []).forEach(function(r) { if (ROLES[r]) { %>
+      <span class="neon-role" style="color:<%= ROLES[r].color %>; font-size:0.8rem; padding:0.2rem 0.6rem;">
+        <%= ROLES[r].icon %> <%= ROLES[r].name %>
+      </span>
+    <% }}) %>
+  </p>
+
+  <form method="POST" action="/admin/users/<%= target._id %>/roles">
+    <div class="form-group">
+      <label>Выберите роли для выдачи</label>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; max-height:400px; overflow-y:auto; padding:0.5rem; border:1px solid var(--glass-border); border-radius:10px;">
+        <% Object.keys(ROLES).filter(function(k){return k!=='pending'}).forEach(function(key) { var r = ROLES[key]; %>
+        <label style="display:flex; align-items:center; gap:0.5rem; padding:0.4rem; border-radius:6px; cursor:pointer;">
+          <input type="checkbox" name="roles" value="<%= key %>" 
+            <%= (target.roles||[]).includes(key) ? 'checked' : '' %>
+            style="accent-color:<%= r.color %>;">
+          <span style="color:<%= r.color %>; font-size:1.1rem;"><%= r.icon %></span>
+          <span style="color:<%= r.color %>"><%= r.name %></span>
+        </label>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Закрепление за министерством</label>
+      <select name="department" class="form-input">
+        <option value="">— Не выбрано —</option>
+        <option value="Министерство внутренних дел" <%= target.department === 'Министерство внутренних дел' ? 'selected' : '' %>>Министерство внутренних дел</option>
+        <option value="Министерство юстиции" <%= target.department === 'Министерство юстиции' ? 'selected' : '' %>>Министерство юстиции</option>
+        <option value="Министерство обороны" <%= target.department === 'Министерство обороны' ? 'selected' : '' %>>Министерство обороны</option>
+        <option value="Министерство культуры" <%= target.department === 'Министерство культуры' ? 'selected' : '' %>>Министерство культуры</option>
+        <option value="Министерство здравоохранения" <%= target.department === 'Министерство здравоохранения' ? 'selected' : '' %>>Министерство здравоохранения</option>
+        <option value="Аппарат правительства" <%= target.department === 'Аппарат правительства' ? 'selected' : '' %>>Аппарат правительства</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">💾 Сохранить роли</button>
+    <a href="/admin" class="btn">Назад</a>
+  </form>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

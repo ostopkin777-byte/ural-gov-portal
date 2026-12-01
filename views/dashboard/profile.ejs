@@ -1,0 +1,50 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main class="container">
+  <div class="card" style="max-width: 700px; margin: 0 auto;">
+    <h2>👤 Профиль: <%= user.username %></h2>
+
+    <div class="profile-roles" style="margin: 1.5rem 0;">
+      <h4>Должности:</h4>
+      <% if (user.roles && user.roles.length > 0) { %>
+        <% user.roles.forEach(function(r) { const info = ROLES[r]; %>
+          <span class="neon-role" style="color: <%= info ? info.color : '#888' %>; margin: 0.3rem;">
+            <%= info ? info.icon : '•' %> <%= info ? info.name : r %>
+          </span>
+        <% }) %>
+      <% } else { %>
+        <p class="small-text">Должности ещё не назначены. Ожидает решения администрации.</p>
+      <% } %>
+    </div>
+
+    <table>
+      <tr><th>Ник</th><td><%= user.username %></td></tr>
+      <tr><th>Email</th><td><%= user.email %></td></tr>
+      <tr><th>Статус</th><td><%= user.status === 'active' ? '✅ Активен' : user.status === 'pending' ? '⏳ На проверке' : '🚫 Заблокирован' %></td></tr>
+      <tr><th>Министерство</th><td><%= user.department || 'Не закреплено' %></td></tr>
+      <tr><th>Отчётов сдано</th><td><%= user.reportsCount || 0 %></td></tr>
+      <tr><th>Тестов пройдено</th><td><%= user.testsPassed || 0 %></td></tr>
+      <tr><th>Регистрация</th><td><%= user.createdAt ? new Date(user.createdAt).toLocaleDateString('ru') : '' %></td></tr>
+    </table>
+
+    <form method="POST" action="/dashboard/profile" style="margin-top: 2rem;">
+      <div class="form-group">
+        <label>Закрепление за министерством</label>
+        <select name="department" class="form-input">
+          <option value="">— Не выбрано —</option>
+          <option value="Министерство внутренних дел" <%= user.department === 'Министерство внутренних дел' ? 'selected' : '' %>>Министерство внутренних дел</option>
+          <option value="Министерство юстиции" <%= user.department === 'Министерство юстиции' ? 'selected' : '' %>>Министерство юстиции</option>
+          <option value="Министерство обороны" <%= user.department === 'Министерство обороны' ? 'selected' : '' %>>Министерство обороны</option>
+          <option value="Министерство культуры" <%= user.department === 'Министерство культуры' ? 'selected' : '' %>>Министерство культуры</option>
+          <option value="Министерство здравоохранения" <%= user.department === 'Министерство здравоохранения' ? 'selected' : '' %>>Министерство здравоохранения</option>
+          <option value="Аппарат правительства" <%= user.department === 'Аппарат правительства' ? 'selected' : '' %>>Аппарат правительства</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+    </form>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>
